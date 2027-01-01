@@ -26,13 +26,7 @@ jobs:
           cp .rubi2drive-v2/app/src/main/AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp .rubi2drive-v2/app/src/main/java/ir/rubi2drive/MainActivity.java app/src/main/java/ir/rubi2drive/MainActivity.java
           rm -rf .rubi2drive-v2 Rubi2Drive-v2-source.zip
-          cat > .gitignore <<'EOF'
-.gradle/
-**/build/
-local.properties
-*.jks
-*.keystore
-EOF
+          printf '%s\n' '.gradle/' '**/build/' 'local.properties' '*.jks' '*.keystore' > .gitignore
 
       - name: Set up Java
         uses: actions/setup-java@v4
