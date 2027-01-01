@@ -15,6 +15,25 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Extract Rubi2Drive version 2 source
+        run: |
+          mkdir -p .rubi2drive-v2
+          unzip -q Rubi2Drive-v2-source.zip -d .rubi2drive-v2
+          cp .rubi2drive-v2/build.gradle build.gradle
+          cp .rubi2drive-v2/settings.gradle settings.gradle
+          cp .rubi2drive-v2/app/build.gradle app/build.gradle
+          mkdir -p app/src/main/java/ir/rubi2drive
+          cp .rubi2drive-v2/app/src/main/AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp .rubi2drive-v2/app/src/main/java/ir/rubi2drive/MainActivity.java app/src/main/java/ir/rubi2drive/MainActivity.java
+          rm -rf .rubi2drive-v2 Rubi2Drive-v2-source.zip
+          cat > .gitignore <<'EOF'
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+EOF
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -47,18 +66,18 @@ jobs:
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Rubi2Drive-debug-apk
+          name: Rubi2Drive-v2-debug-apk
           path: apk/Rubi2Drive-debug.apk
           if-no-files-found: error
 
-      - name: Commit APK to repository
+      - name: Commit extracted version 2 source and APK
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apk/Rubi2Drive-debug.apk
+          git add -A
           if git diff --cached --quiet; then
-            echo "APK is unchanged; nothing to commit."
+            echo "No generated files changed."
           else
-            git commit -m "Add built APK [skip ci]"
+            git commit -m "Add Rubi2Drive version 2 source and APK [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
